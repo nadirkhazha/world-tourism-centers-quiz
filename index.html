@@ -68,14 +68,16 @@ function home(){
  const mode=wrap('Режим','md',[['game','Ойын: таймер мен ұпай'],['study','Жаттығу: қателер қайта шығады'],['exam','Емтихан: жауаптар соңында']]);
  const n1=D.filter(d=>d[2]==1).length,n2=D.filter(d=>d[2]==2).length;
  const src=wrap('Сұрақтар','src',[['0','Екі модуль'],['1',`1 модуль (${n1})`],['2',`2 модуль (${n2})`],['x',`${MY} (${M.miss.length})`]]);src.options[3].disabled=!M.miss.length;
- const num=wrap('Сұрақ саны','num',[[25,'25'],[50,'50'],[100,'100'],[0,'Барлығы']]);
+ const num=wrap('Сұрақ саны','num',[]);
+ const fillNum=()=>{num.innerHTML='';const v=src.value;if(v=='1'||v=='2'){const L=D.filter(d=>d[2]==v).length;for(let a=1;a<=L;a+=50){const r=a+'-'+Math.min(a+49,L);num.add(new Option(r,r))}}else[[25,'25'],[50,'50'],[100,'100'],[0,'Барлығы']].forEach(([x,t])=>num.add(new Option(t,x)))};
  const tm=wrap('Ойында бір сұраққа уақыт','tm',[[30,'30 секунд'],[60,'60 секунд'],[0,'Шектеусіз']]);
- mode.onchange=()=>tm.disabled=mode.value!='game';
+ mode.onchange=()=>tm.disabled=mode.value!='game';src.onchange=fillNum;fillNum();
  const go=el('button','Бастау','go',c);
  go.onclick=()=>{M.name=nm.value.trim();save();const v=src.value;
   let ids=D.map((_,i)=>i).filter(i=>v=='x'?M.miss.includes(i):v=='0'||D[i][2]==v);
-  if(!ids.length)return;ids=mix(ids).slice(0,+num.value||ids.length);
-  begin(ids,mode.value,+tm.value,v=='x'?MY:src.options[src.selectedIndex].text.replace(/ \(.*/,''))};
+  if(!ids.length)return;
+  if(v=='1'||v=='2'){const[a,b]=num.value.split('-').map(Number);ids=mix(ids.slice(a-1,b))}else ids=mix(ids).slice(0,+num.value||ids.length);
+  begin(ids,mode.value,+tm.value,v=='x'?MY:src.options[src.selectedIndex].text.replace(/ \(.*/,'')+(v=='1'||v=='2'?' '+num.value:''))};
  const b=Object.entries(M.best);
  if(b.length){el('h2','Үздік нәтижелер');b.forEach(([k,v])=>{const r=el('div',null,'rv best');el('span',k,null,r);el('b',v+'%',null,r)})}
  if(b.length||M.miss.length)el('button','Прогресті тазалау','ghost',app).style.marginTop='20px',app.lastChild.onclick=()=>confirmBox('Үздік нәтижелер мен қателер тізімі өшіріледі. Жалғастырамыз ба?','Иә, өшіру',()=>{M.best={};M.miss=[];save();home()});
